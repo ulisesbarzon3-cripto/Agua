@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Agua Pura Vida"/>
+  <title>Agua Pura Vida</title>
+  <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Agua Pura Vida&quot;,&quot;short_name&quot;:&quot;APV&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#0a0f1a&quot;,&quot;theme_color&quot;:&quot;#0a0f1a&quot;}"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;background:#0a0f1a;color:#e8eaf0;font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden}
+    ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#2a3a5a;border-radius:2px}
+    input,select{background:#111827;border:1.5px solid #1e2d45;color:#e8eaf0;border-radius:10px;
+      padding:12px 14px;font-size:16px;font-family:'DM Sans',sans-serif;width:100%;outline:none;
+      transition:border .2s;-webkit-appearance:none;appearance:none}
+    input:focus,select:focus{border-color:#3b82f6}
+    select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+    select option{background:#111827;color:#e8eaf0}
+    button{cursor:pointer;font-family:'DM Sans',sans-serif;border:none;-webkit-tap-highlight-color:transparent}
+    #app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px;position:relative}
+    .card{background:linear-gradient(135deg,#111827,#0f1728);border:1px solid #1e2d45;
+      border-radius:16px;padding:16px;margin-bottom:12px}
+    .chip{display:inline-flex;align-items:center;gap:4px;background:#1e2d45;border-radius:20px;
+      padding:4px 10px;font-size:12px;color:#94a3b8}
+    .row-between{display:flex;align-items:center;justify-content:space-between}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+    .btn{border:none;border-radius:12px;padding:14px 20px;font-size:15px;font-weight:600;
+      width:100%;cursor:pointer;transition:transform .15s;color:#fff}
+    .btn:active{transform:scale(.97)}
+    .btn-blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 4px 15px rgba(37,99,235,.35)}
+    .btn-red{background:linear-gradient(135deg,#7f1d1d,#991b1b)}
+    .btn-amber{background:linear-gradient(135deg,#78350f,#92400e)}
+    .hidden{display:none!important}
+    /* Header */
+    #header{background:linear-gradient(180deg,#0f1a2e,#0a0f1a);border-bottom:1px solid #1e2d45;
+      padding:14px 16px 12px;position:sticky;top:0;z-index:50}
+    #header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+    #week-nav-bar{background:#0a0f1a;border-radius:12px;padding:8px 6px}
+    #week-nav-bar .label{font-size:10px;color:#475569;text-align:center;margin-bottom:6px;letter-spacing:1px}
+    #week-days{display:flex;gap:4px}
+    .wday{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      padding:6px 2px;border-radius:10px;cursor:pointer;font-size:10px;
+      border:1px solid transparent;color:#475569;transition:background .2s}
+    .wday.active{background:#1e3a6a;color:#e8eaf0}
+    .wday.has-data{color:#4ade80}
+    .wday.is-today{border-color:#3b82f644}
+    .wday-dot{width:4px;height:4px;border-radius:50%;background:#4ade80}
+    /* Bottom nav */
+    #bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+      width:100%;max-width:480px;background:rgba(10,15,26,.97);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-top:1px solid #1e2d45;display:flex;z-index:100}
+    .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;
+      gap:3px;padding:10px 0 14px;background:transparent;border:none;
+      color:#475569;font-size:10px;font-weight:500;letter-spacing:.3px;
+      transition:color .2s;cursor:pointer}
+    .nav-btn.active{color:#3b82f6;font-weight:700}
+    /* Toast */
+    #toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);
+      border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;
+      z-index:999;white-space:nowrap;display:none;animation:fadeIn .2s ease}
+    #toast.ok{background:#052e16;border:1px solid #166534;color:#4ade80}
+    #toast.err{background:#1f0609;border:1px solid #7f1d1d;color:#f87171}
+    /* Bars */
+    .bar-wrap{display:flex;align-items:flex-end;gap:4px}
+    .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .bar-val{font-size:8px;color:#4ade80;font-weight:700;font-family:'DM Mono',monospace;min-height:10px}
+    .bar-block{width:100%;border-radius:3px 3px 0 0;transition:height .5s ease;min-height:4px}
+    .bar-lbl{font-size:8px;color:#475569;text-align:center;line-height:1.2}
+    /* Section content */
+    .section{padding:14px 14px 0;display:none}
+    .section.active{display:block}
+    /* Misc */
+    .mono{font-family:'DM Mono',monospace}
+    .kpi-card{background:#0a0f1a;border-radius:10px;padding:10px 8px;text-align:center}
+    .kpi-label{font-size:10px;color:#64748b;margin-bottom:3px}
+    .kpi-val{font-size:14px;font-weight:700;font-family:'DM Mono',monospace}
+    .progress-bg{background:#1e2d45;border-radius:20px}
+    .progress-fill{height:6px;border-radius:20px;background:linear-gradient(90deg,#3b82f6,#4ade80);transition:width .5s ease}
+    .row-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #111827}
+    .scroll-x{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+    .scroll-x::-webkit-scrollbar{height:2px}
+    .delete-btn{background:transparent;color:#f87171;border:none;padding:4px 8px;font-size:14px;cursor:pointer}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+    .anim{animation:slideUp .25s ease both}
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="header-top">
+      <div>
+        <div style="font-size:11px;letter-spacing:2px;color:#3b82f6;text-transform:uppercase;margin-bottom:2px">
+          💧 Agua Pura Vida
+        </div>
+        <div id="page-title" style="font-size:17px;font-weight:700;letter-spacing:-.3px">Panel Principal</div>
+      </div>
+      <input type="date" id="date-picker"
+        style="width:auto;padding:6px 10px;font-size:12px;border-radius:8px;background:#111827;border:1.5px solid #1e2d45;color:#94a3b8"/>
+    </div>
+    <div id="week-nav-bar">
+      <div class="label" id="week-label">SEMANA</div>
+      <div id="week-days"></div>
+    </div>
+  </div>
+
+  <!-- SECCIONES -->
+  <div id="sec-dashboard" class="section active"></div>
+  <div id="sec-ventas"    class="section"></div>
+  <div id="sec-rutas"     class="section"></div>
+  <div id="sec-gastos"    class="section"></div>
+  <div id="sec-fiados"    class="section"></div>
+  <div id="sec-stats"     class="section"></div>
+
+  <!-- BOTTOM NAV -->
+  <div id="bottom-nav">
+    <button class="nav-btn active" data-tab="dashboard" onclick="setTab('dashboard')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+      Inicio
+    </button>
+    <button class="nav-btn" data-tab="ventas" onclick="setTab('ventas')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C12 2 5 10 5 14a7 7 0 0014 0c0-4-7-12-7-12z"/></svg>
+      Ventas
+    </button>
+    <button class="nav-btn" data-tab="rutas" onclick="setTab('rutas')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="1.5"/><circle cx="18.5" cy="18.5" r="1.5"/></svg>
+      Rutas
+    </button>
+    <button class="nav-btn" data-tab="gastos" onclick="setTab('gastos')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="1"/><path d="M2 7V5a1 1 0 011-1h17M16 13h.01"/></svg>
+      Gastos
+    </button>
+    <button class="nav-btn" data-tab="fiados" onclick="setTab('fiados')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Fiados
+    </button>
+    <button class="nav-btn" data-tab="stats" onclick="setTab('stats')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reporte
+    </button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────────────────────────
+const KEY = "apv_v3";
+const COMUNIDADES = ["Laguna Kaná","Chan Santa Cruz","Copchén","Yoactún","X-Yatil","X-Pichil","Betania"];
+const CAT_GASTO   = ["Combustible","Mantenimiento","Insumos","Salario","Otros"];
+const TIPOS_VENTA = [
+  {label:"Purificadora", precio:12},
+  {label:"Tienda",       precio:14},
+  {label:"Casa",         precio:16},
+];
+const CAT_COLORS  = {Combustible:"#f87171",Mantenimiento:"#fb923c",Insumos:"#fbbf24",Salario:"#60a5fa",Otros:"#a78bfa"};
+
+let DB = {};
+try { DB = JSON.parse(localStorage.getItem(KEY)||"{}"); } catch(e){ DB={}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){} };
+
+const emptyDay = () => ({ ventas:[], gastos:[], fiados:[], garrafones:0 });
+const getDay   = (d) => DB[d] || emptyDay();
+const uid      = () => Math.random().toString(36).slice(2,9);
+const fmt      = (n) => "$" + Number(n||0).toLocaleString("es-MX",{minimumFractionDigits:0});
+const todayStr = () => new Date().toISOString().slice(0,10);
+
+let currentTab  = "dashboard";
+let currentDate = todayStr();
+let statsRefDate = todayStr();
+
+// ── SEMANA ──────────────────────────────────────────────────────────────────
+function getMondayOf(ds){
+  const d=new Date(ds+"T12:00:00"), day=d.getDay(), diff=day===0?-6:1-day;
+  d.setDate(d.getDate()+diff); return d.toISOString().slice(0,10);
+}
+function getWeekDays(ds){
+  const mon=new Date(getMondayOf(ds)+"T12:00:00");
+  return Array.from({length:7},(_,i)=>{
+    const x=new Date(mon); x.setDate(mon.getDate()+i); return x.toISOString().slice(0,10);
+  });
+}
+function weekLabel(ds){
+  const wd=getWeekDays(ds);
+  const a=new Date(wd[0]+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"});
+  const b=new Date(wd[6]+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"});
+  return a+" – "+b;
+}
+function sumWeek(days){
+  let v=0,g=0,gf=0,fi=0;
+  days.forEach(f=>{
+    const d=DB[f]; if(!d) return;
+    v +=(d.ventas||[]).reduce((s,x)=>s+x.garrafones*x.precio,0);
+    g +=(d.gastos||[]).reduce((s,x)=>s+Number(x.monto),0);
+    gf+=(d.ventas||[]).reduce((s,x)=>s+x.garrafones,0);
+    fi+=(d.fiados||[]).filter(x=>!x.pagado).reduce((s,x)=>s+x.garrafones*x.precio,0);
+  });
+  return {ventas:v, gastos:g, garrafones:gf, fiados:fi, ganancia:v-g};
+}
+
+// ── TOAST ───────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type="ok"){
+  const t=document.getElementById("toast");
+  t.textContent=(type==="ok"?"✓ ":"✕ ")+msg;
+  t.className=type; t.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.style.display="none",2200);
+}
+
+// ── NAVEGACIÓN ──────────────────────────────────────────────────────────────
+const TITLES={dashboard:"Panel Principal",ventas:"Ventas del Día",rutas:"Control de Rutas",
+               gastos:"Gastos",fiados:"Fiados / Créditos",stats:"Reporte Semanal"};
+
+function setTab(tab){
+  currentTab=tab;
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("sec-"+tab).classList.add("active");
+  document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+  document.getElementById("page-title").textContent=TITLES[tab];
+  render();
+}
+
+// ── DATE PICKER ─────────────────────────────────────────────────────────────
+document.getElementById("date-picker").value = currentDate;
+document.getElementById("date-picker").addEventListener("change", function(){
+  currentDate = this.value;
+  statsRefDate = this.value;
+  renderWeekNav();
+  render();
+});
+
+// ── WEEK NAV ─────────────────────────────────────────────────────────────────
+function renderWeekNav(){
+  const wd=getWeekDays(currentDate);
+  document.getElementById("week-label").textContent="SEMANA · "+weekLabel(currentDate);
+  const cont=document.getElementById("week-days");
+  cont.innerHTML="";
+  wd.forEach(d=>{
+    const dd=DB[d], hasData=dd&&((dd.ventas||[]).length>0||(dd.gastos||[]).length>0);
+    const isSel=d===currentDate, isToday=d===todayStr();
+    const dayName=new Date(d+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short"}).slice(0,3);
+    const dayNum=new Date(d+"T12:00:00").getDate();
+    const cls=["wday", isSel?"active":"", hasData?"has-data":"", isToday?"is-today":""].join(" ");
+    const dot=hasData?`<div class="wday-dot"></div>`:"";
+    const el=document.createElement("div");
+    el.className=cls;
+    el.innerHTML=`<span style="font-weight:600;text-transform:capitalize">${dayName}</span>
+      <span style="font-size:13px;font-weight:${isSel?700:400}">${dayNum}</span>${dot}`;
+    el.onclick=()=>{ currentDate=d; document.getElementById("date-picker").value=d; renderWeekNav(); render(); };
+    cont.appendChild(el);
+  });
+}
+
+// ── RENDER PRINCIPAL ─────────────────────────────────────────────────────────
+function render(){
+  if(currentTab==="dashboard") renderDashboard();
+  else if(currentTab==="ventas") renderVentas();
+  else if(currentTab==="rutas")  renderRutas();
+  else if(currentTab==="gastos") renderGastos();
+  else if(currentTab==="fiados") renderFiados();
+  else if(currentTab==="stats")  renderStats();
+}
+
+// ── HELPERS HTML ─────────────────────────────────────────────────────────────
+function barChart(days, height=70){
+  const vals=days.map(f=>(DB[f]?.ventas||[]).reduce((s,v)=>s+v.garrafones*v.precio,0));
+  const maxV=Math.max(1,...vals);
+  let html=`<div class="bar-wrap" style="height:${height}px">`;
+  days.forEach((f,i)=>{
+    const pct=(vals[i]/maxV)*100;
+    const isToday=f===todayStr();
+    const lbl=new Date(f+"T12:00:00").toLocaleDateString("es-MX",{weekday:"short"}).slice(0,3);
+    const valLbl=vals[i]>0?`$${Math.round(vals[i]/1000)}k`:"";
+    html+=`<div class="bar-col">
+      <div class="bar-val">${valLbl}</div>
+      <div class="bar-block" style="height:${Math.max(4,pct)}%;background:${isToday?"linear-gradient(180deg,#3b82f6,#1d4ed8)":"linear-gradient(180deg,#1e3a6a,#0c1a3a)"};${isToday?"border:1px solid #3b82f6":""}" ></div>
+      <div class="bar-lbl">${lbl}</div>
+    </div>`;
+  });
+  return html+"</div>";
+}
+
+function kpiCard(label, val, color, bg=""){
+  return `<div class="kpi-card" style="${bg?`background:${bg};`:""}"}>
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-val" style="color:${color}">${val}</div>
+  </div>`;
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+function renderDashboard(){
+  const d=getDay(currentDate);
+  const wd=getWeekDays(currentDate);
+  const ws=sumWeek(wd);
+  const vDia=(d.ventas||[]).reduce((s,v)=>s+v.garrafones*v.precio,0);
+  const gDia=(d.gastos||[]).reduce((s,g)=>s+Number(g.monto),0);
+  const gfDia=(d.ventas||[]).reduce((s,v)=>s+v.garrafones,0);
+  const fiDia=(d.fiados||[]).filter(f=>!f.pagado).reduce((s,f)=>s+f.garrafones*f.precio,0);
+  const ganDia=vDia-gDia;
+  const isToday=currentDate===todayStr();
+  const cargados=d.garrafones||0;
+  const pct=cargados>0?Math.min(100,(gfDia/cargados)*100):0;
+
+  // Histórico
+  const allV=Object.values(DB).reduce((s,dx)=>s+(dx.ventas||[]).reduce((a,v)=>a+v.garrafones*v.precio,0),0);
+  const allFi=Object.values(DB).reduce((s,dx)=>s+(dx.fiados||[]).filter(f=>!f.pagado).reduce((a,f)=>a+f.garrafones*f.precio,0),0);
+
+  const fechaLbl=new Date(currentDate+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+
+  let html=`
+  <div class="anim">
+    <div style="margin-bottom:12px">
+      <span class="chip">📅 ${fechaLbl}${isToday?' <span style="color:#4ade80;margin-left:4px">· Hoy</span>':''}</span>
+    </div>
+
+    <!-- Garrafones -->
+    <div class="card" style="background:linear-gradient(135deg,#0c1a3a,#0a1228);border:1px solid #1e3a6a;margin-bottom:12px">
+      <div style="font-size:11px;color:#60a5fa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">💧 Garrafones del día</div>
+      <div class="grid2" style="margin-bottom:10px">
+        <div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:4px">Cargados al salir</div>
+          <input type="number" min="0" placeholder="60" value="${cargados||""}" id="inp-cargados"
+            style="font-size:18px;font-weight:700;text-align:center;padding:8px 12px"
+            onchange="saveGarrafones(this.value)"/>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:4px">Entregados</div>
+          <div style="background:#111827;border:1.5px solid #1e2d45;border-radius:10px;padding:8px 12px;font-size:18px;font-weight:700;text-align:center;color:#4ade80">${gfDia}</div>
+        </div>
+      </div>
+      ${cargados>0?`
+      <div style="background:#0a1228;border-radius:8px;padding:8px 12px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-bottom:4px">
+          <span>Progreso</span><span style="color:#4ade80">${gfDia}/${cargados}</span>
+        </div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:10px;color:#475569;margin-top:3px;text-align:right">${cargados-gfDia} restantes</div>
+      </div>`:""}
+    </div>
+
+    <!-- KPIs día -->
+    <div style="font-size:11px;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">📋 Resumen del día</div>
+    <div class="grid2" style="margin-bottom:14px">
+      <div class="card" style="background:linear-gradient(135deg,#052e16,#0a0f1a);border:1px solid #4ade8022;margin-bottom:0">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px">Ventas hoy</div>
+        <div class="mono" style="font-size:20px;font-weight:700;color:#4ade80">${fmt(vDia)}</div>
+        <div style="font-size:10px;color:#475569">${gfDia} garrafones</div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,#1f0609,#0a0f1a);border:1px solid #f8717122;margin-bottom:0">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px">Gastos hoy</div>
+        <div class="mono" style="font-size:20px;font-weight:700;color:#f87171">${fmt(gDia)}</div>
+        <div style="font-size:10px;color:#475569">${(d.gastos||[]).length} registros</div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,#1c1400,#0a0f1a);border:1px solid #fbbf2422;margin-bottom:0">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px">Fiado hoy</div>
+        <div class="mono" style="font-size:20px;font-weight:700;color:#fbbf24">${fmt(fiDia)}</div>
+        <div style="font-size:10px;color:#475569">sin cobrar</div>
+      </div>
+      <div class="card" style="background:linear-gradient(135deg,${ganDia>=0?"#052e16":"#1f0609"},#0a0f1a);border:1px solid ${ganDia>=0?"#4ade80":"#f87171"}22;margin-bottom:0">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px">Ganancia hoy</div>
+        <div class="mono" style="font-size:20px;font-weight:700;color:${ganDia>=0?"#4ade80":"#f87171"}">${fmt(ganDia)}</div>
+        <div style="font-size:10px;color:#475569">ventas − gastos</div>
+      </div>
+    </div>
+
+    <!-- KPIs semana -->
+    <div style="font-size:11px;color:#60a5fa;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">📊 Resumen semanal</div>
+    <div class="card" style="border:1px solid #1e3a6a22;margin-bottom:12px">
+      <div class="grid3" style="margin-bottom:10px">
+        ${kpiCard("Ingresos sem.",fmt(ws.ventas),"#4ade80")}
+        ${kpiCard("Gastos sem.",fmt(ws.gastos),"#f87171")}
+        ${kpiCard("Ganancia sem.",fmt(ws.ganancia),ws.ganancia>=0?"#4ade80":"#f87171")}
+      </div>
+      ${barChart(wd)}
+    </div>
+
+    <!-- Histórico -->
+    <div class="card" style="border:1px solid #1e2d45">
+      <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:10px">Acumulado histórico</div>
+      <div class="grid2">
+        <div style="background:#0a0f1a;border-radius:10px;padding:10px 12px">
+          <div style="font-size:11px;color:#64748b">Total vendido</div>
+          <div class="mono" style="font-size:18px;font-weight:700;color:#4ade80;margin-top:2px">${fmt(allV)}</div>
+        </div>
+        <div style="background:#0a0f1a;border-radius:10px;padding:10px 12px">
+          <div style="font-size:11px;color:#64748b">Fiado por cobrar</div>
+          <div class="mono" style="font-size:18px;font-weight:700;color:#fbbf24;margin-top:2px">${fmt(allFi)}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("sec-dashboard").innerHTML=html;
+}
+
+function saveGarrafones(v){
+  if(!DB[currentDate]) DB[currentDate]=emptyDay();
+  DB[currentDate].garrafones=Number(v);
+  save();
+}
+
+// ── VENTAS ───────────────────────────────────────────────────────────────────
+function renderVentas(){
+  const d=getDay(currentDate);
+  const wd=getWeekDays(currentDate);
+  const ws=sumWeek(wd);
+  const vDia=(d.ventas||[]).reduce((s,v)=>s+v.garrafones*v.precio,0);
+  const gfDia=(d.ventas||[]).reduce((s,v)=>s+v.garrafones,0);
+
+  // agrupar por comunidad
+  const porCom={};
+  (d.ventas||[]).forEach(v=>{
+    if(!porCom[v.comunidad]) porCom[v.comunidad]={garrafones:0,total:0,items:[]};
+    porCom[v.comunidad].garrafones+=v.garrafones;
+    porCom[v.comunidad].total+=v.garrafones*v.precio;
+    porCom[v.comunidad].items.push(v);
+  });
+
+  let lista="";
+  Object.entries(porCom).forEach(([com,cd])=>{
+    let items="";
+    cd.items.forEach(v=>{
+      items+=`<div class="row-item">
+        <div style="font-size:13px;color:#94a3b8">${v.hora} · ${v.garrafones} gf × ${fmt(v.precio)}</div>
+        <button class="delete-btn" onclick="deleteVenta('${v.id}')">✕</button>
+      </div>`;
+    });
+    lista+=`<div class="card" style="margin-bottom:10px">
+      <div class="row-between" style="margin-bottom:8px">
+        <div style="font-weight:600;font-size:15px">📍 ${com}</div>
+        <div style="text-align:right">
+          <div style="font-size:13px;color:#4ade80;font-weight:700">${fmt(cd.total)}</div>
+          <div style="font-size:11px;color:#64748b">${cd.garrafones} gf</div>
+        </div>
+      </div>${items}
+    </div>`;
+  });
+
+  const comOptions=COMUNIDADES.map(c=>`<option value="${c}">${c}</option>`).join("");
+
+  document.getElementById("sec-ventas").innerHTML=`
+  <div class="anim">
+    <!-- Stats día/semana -->
+    <div class="grid4" style="margin-bottom:14px">
+      <div class="card" style="text-align:center;padding:10px 6px;margin-bottom:0;background:linear-gradient(135deg,#111827,#0f1728)">
+        <div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-bottom:3px">Gf hoy</div>
+        <div style="font-size:13px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace">${gfDia}</div>
+      </div>
+      <div class="card" style="text-align:center;padding:10px 6px;margin-bottom:0">
+        <div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-bottom:3px">$ hoy</div>
+        <div style="font-size:13px;font-weight:700;color:#60a5fa;font-family:'DM Mono',monospace">${fmt(vDia)}</div>
+      </div>
+      <div class="card" style="text-align:center;padding:10px 6px;margin-bottom:0;background:linear-gradient(135deg,#1a1040,#0a0f1a)">
+        <div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-bottom:3px">Gf sem.</div>
+        <div style="font-size:13px;font-weight:700;color:#a78bfa;font-family:'DM Mono',monospace">${ws.garrafones}</div>
+      </div>
+      <div class="card" style="text-align:center;padding:10px 6px;margin-bottom:0;background:linear-gradient(135deg,#1a1040,#0a0f1a)">
+        <div style="font-size:9px;color:#64748b;text-transform:uppercase;margin-bottom:3px">$ sem.</div>
+        <div style="font-size:13px;font-weight:700;color:#f59e0b;font-family:'DM Mono',monospace">${fmt(ws.ventas)}</div>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <button class="btn btn-blue" style="margin-bottom:14px" onclick="toggleForm('form-venta')">+ Registrar Venta</button>
+
+    <div id="form-venta" class="card hidden" style="border:1px solid #1e3a6a;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:#60a5fa;margin-bottom:12px">Nueva venta</div>
+
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Comunidad</div>
+        <select id="v-com">${comOptions}</select>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:8px">Tipo de cliente</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px" id="tipo-btns">
+          ${TIPOS_VENTA.map((t,i)=>`
+            <div onclick="selectTipo(${i})" id="tipo-${i}" style="
+              border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;
+              border:2px solid ${i===0?'#3b82f6':'#1e2d45'};
+              background:${i===0?'#0c1a3a':'#111827'};
+              transition:all .2s">
+              <div style="font-size:13px;font-weight:600;color:${i===0?'#60a5fa':'#64748b'}">${t.label}</div>
+              <div style="font-size:16px;font-weight:700;color:${i===0?'#4ade80':'#475569'};font-family:'DM Mono',monospace">$${t.precio}</div>
+            </div>`).join("")}
+        </div>
+        <input type="hidden" id="v-precio" value="12"/>
+        <input type="hidden" id="v-tipo" value="Purificadora"/>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Garrafones</div>
+        <input type="number" min="1" placeholder="10" id="v-gf" inputmode="numeric"/>
+      </div>
+
+      <div id="v-preview" style="display:none;background:#0a0f1a;border-radius:8px;padding:10px 14px;margin-bottom:12px;text-align:center">
+        <span style="font-size:11px;color:#64748b">Total: </span>
+        <span id="v-preview-val" style="font-weight:700;color:#4ade80;font-size:16px;font-family:'DM Mono',monospace"></span>
+      </div>
+
+      <button class="btn btn-blue" onclick="addVenta()">Guardar venta</button>
+    </div>
+
+    ${lista}
+    ${(d.ventas||[]).length===0?`<div class="card" style="text-align:center;padding:32px;color:#475569">
+      <div style="font-size:32px;margin-bottom:8px">💧</div>
+      <div style="font-size:14px">Sin ventas registradas hoy</div>
+    </div>`:""}
+  </div>`;
+}
+
+let selectedTipo = 0;
+function selectTipo(i){
+  selectedTipo=i;
+  TIPOS_VENTA.forEach((_,j)=>{
+    const el=document.getElementById("tipo-"+j);
+    if(!el) return;
+    el.style.border=j===i?"2px solid #3b82f6":"2px solid #1e2d45";
+    el.style.background=j===i?"#0c1a3a":"#111827";
+    el.querySelector("div:first-child").style.color=j===i?"#60a5fa":"#64748b";
+    el.querySelector("div:last-child").style.color=j===i?"#4ade80":"#475569";
+  });
+  document.getElementById("v-precio").value=TIPOS_VENTA[i].precio;
+  document.getElementById("v-tipo").value=TIPOS_VENTA[i].label;
+  updatePreview();
+}
+function updatePreview(){
+  const gf=Number(document.getElementById("v-gf")?.value||0);
+  const precio=Number(document.getElementById("v-precio")?.value||0);
+  const prev=document.getElementById("v-preview");
+  const val=document.getElementById("v-preview-val");
+  if(prev&&val){
+    if(gf>0&&precio>0){ prev.style.display="block"; val.textContent=fmt(gf*precio); }
+    else prev.style.display="none";
+  }
+}
+// patch gf input after render
+const _origRV=window.renderVentas;
+function patchGfInput(){
+  const el=document.getElementById("v-gf");
+  if(el) el.addEventListener("input",updatePreview);
+}
+
+function addVenta(){
+  const com=document.getElementById("v-com").value;
+  const gf=Number(document.getElementById("v-gf").value);
+  const precio=Number(document.getElementById("v-precio").value);
+  const tipo=document.getElementById("v-tipo").value;
+  if(!gf) return showToast("Indica cuántos garrafones","err");
+  const now=new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  if(!DB[currentDate]) DB[currentDate]=emptyDay();
+  DB[currentDate].ventas.push({id:uid(),comunidad:com,garrafones:gf,precio,tipo,hora:now});
+  save(); showToast("Venta registrada ✓"); renderVentas();
+}
+
+function deleteVenta(id){
+  if(!DB[currentDate]) return;
+  DB[currentDate].ventas=DB[currentDate].ventas.filter(v=>v.id!==id);
+  save(); showToast("Eliminado","err"); renderVentas(); renderWeekNav();
+}
+
+// ── RUTAS ────────────────────────────────────────────────────────────────────
+function renderRutas(){
+  const d=getDay(currentDate);
+  const wd=getWeekDays(currentDate);
+  const ws=sumWeek(wd);
+
+  // Comunidad stats historico
+  const cs={};
+  COMUNIDADES.forEach(c=>{cs[c]={garrafones:0,ingresos:0};});
+  Object.values(DB).forEach(dx=>{
+    [...(dx.ventas||[]),...(dx.fiados||[])].forEach(v=>{
+      if(cs[v.comunidad]){cs[v.comunidad].garrafones+=v.garrafones;cs[v.comunidad].ingresos+=v.garrafones*v.precio;}
+    });
+  });
+  const maxG=Math.max(1,...Object.values(cs).map(c=>c.garrafones));
+
+  const chips=COMUNIDADES.map(c=>{
+    const activa=(d.ventas||[]).some(v=>v.comunidad===c)||(d.fiados||[]).some(v=>v.comunidad===c);
+    return `<div style="flex-shrink:0;padding:6px 12px;border-radius:20px;
+      background:${activa?"#0c1a3a":"#111827"};border:1px solid ${activa?"#3b82f6":"#1e2d45"};
+      color:${activa?"#60a5fa":"#475569"};font-size:12px;font-weight:${activa?600:400};white-space:nowrap">
+      ${activa?"●":"○"} ${c}
+    </div>`;
+  }).join("");
+
+  const ranking=[...COMUNIDADES].sort((a,b)=>cs[b].garrafones-cs[a].garrafones).map((c,i)=>{
+    const s=cs[c], pct=maxG>0?(s.garrafones/maxG)*100:0;
+    return `<div style="margin-bottom:12px">
+      <div class="row-between" style="margin-bottom:5px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:22px;height:22px;border-radius:50%;background:${i<3?"#1e3a6a":"#111827"};
+            display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+            color:${i<3?"#60a5fa":"#475569"};flex-shrink:0">${i+1}</span>
+          <span style="font-size:14px;font-weight:500">${c}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:13px;font-weight:700;color:#4ade80">${fmt(s.ingresos)}</div>
+          <div style="font-size:11px;color:#64748b">${s.garrafones} gf</div>
+        </div>
+      </div>
+      <div style="background:#1e2d45;border-radius:20px;height:5px">
+        <div style="height:5px;border-radius:20px;background:linear-gradient(90deg,${i===0?"#3b82f6,#4ade80":i===1?"#8b5cf6,#3b82f6":"#1e3a6a,#2a5a8a"});width:${pct}%;transition:width .6s ease"></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("sec-rutas").innerHTML=`
+  <div class="anim">
+    <div class="card" style="border:1px solid #1e3a6a;margin-bottom:14px">
+      <div style="font-size:11px;color:#60a5fa;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px">🚚 Salida del día</div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Garrafones cargados</div>
+        <input type="number" placeholder="60" id="inp-salida" value="${d.garrafones||""}"
+          style="font-size:18px;font-weight:700;text-align:center" inputmode="numeric"
+          onchange="saveGarrafones(this.value)"/>
+      </div>
+      <button class="btn btn-blue" onclick="saveGarrafones(document.getElementById('inp-salida').value);showToast('Salida guardada')">Guardar salida</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:6px">📦 Semana actual</div>
+      <div style="font-size:24px;font-weight:700;color:#a78bfa;font-family:'DM Mono',monospace">${ws.garrafones} gf</div>
+      <div style="font-size:11px;color:#64748b">entregados esta semana</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">📍 Comunidades de hoy</div>
+      <div class="scroll-x">${chips}</div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px">🏆 Ranking histórico</div>
+      ${ranking}
+    </div>
+  </div>`;
+}
+
+// ── GASTOS ───────────────────────────────────────────────────────────────────
+function renderGastos(){
+  const d=getDay(currentDate);
+  const wd=getWeekDays(currentDate);
+  const ws=sumWeek(wd);
+  const gDia=(d.gastos||[]).reduce((s,g)=>s+Number(g.monto),0);
+
+  const porCat={};
+  (d.gastos||[]).forEach(g=>{
+    if(!porCat[g.categoria]) porCat[g.categoria]={total:0,items:[]};
+    porCat[g.categoria].total+=Number(g.monto);
+    porCat[g.categoria].items.push(g);
+  });
+
+  let lista="";
+  Object.entries(porCat).forEach(([cat,cd])=>{
+    let items="";
+    cd.items.forEach(g=>{
+      items+=`<div class="row-item">
+        <div>
+          <div style="font-size:13px">${g.descripcion}</div>
+          <div style="font-size:11px;color:#64748b">${g.hora}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="color:#f87171;font-weight:600;font-family:'DM Mono',monospace">${fmt(g.monto)}</span>
+          <button class="delete-btn" onclick="deleteGasto('${g.id}')">✕</button>
+        </div>
+      </div>`;
+    });
+    lista+=`<div class="card" style="margin-bottom:10px">
+      <div class="row-between" style="margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:10px;height:10px;border-radius:50%;background:${CAT_COLORS[cat]||"#a78bfa"}"></div>
+          <span style="font-weight:600;font-size:14px">${cat}</span>
+        </div>
+        <span style="color:#f87171;font-weight:700;font-family:'DM Mono',monospace">${fmt(cd.total)}</span>
+      </div>${items}
+    </div>`;
+  });
+
+  const catOptions=CAT_GASTO.map(c=>`<option value="${c}">${c}</option>`).join("");
+
+  document.getElementById("sec-gastos").innerHTML=`
+  <div class="anim">
+    <div class="grid2" style="margin-bottom:14px">
+      <div class="card" style="text-align:center;margin-bottom:0;background:linear-gradient(135deg,#1f0609,#0a0f1a);border:1px solid #7f1d1d22">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px">Gastos hoy</div>
+        <div class="mono" style="font-size:22px;font-weight:700;color:#f87171">${fmt(gDia)}</div>
+      </div>
+      <div class="card" style="text-align:center;margin-bottom:0;background:linear-gradient(135deg,#2d0a1f,#0a0f1a);border:1px solid #9f123922">
+        <div style="font-size:10px;color:#64748b;margin-bottom:3px">Gastos semana</div>
+        <div class="mono" style="font-size:22px;font-weight:700;color:#fb7185">${fmt(ws.gastos)}</div>
+      </div>
+    </div>
+
+    <button class="btn btn-red" style="margin-bottom:14px" onclick="toggleForm('form-gasto')">+ Registrar Gasto</button>
+
+    <div id="form-gasto" class="card hidden" style="border:1px solid #7f1d1d;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:#f87171;margin-bottom:12px">Nuevo gasto</div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Categoría</div>
+        <select id="g-cat">${catOptions}</select>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Descripción</div>
+        <input type="text" placeholder="ej. Gasolina OXXO" id="g-desc"/>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Monto ($)</div>
+        <input type="number" min="1" placeholder="200" id="g-monto" inputmode="numeric"/>
+      </div>
+      <button class="btn btn-red" onclick="addGasto()">Guardar gasto</button>
+    </div>
+
+    ${lista}
+    ${(d.gastos||[]).length===0?`<div class="card" style="text-align:center;padding:32px;color:#475569">
+      <div style="font-size:32px;margin-bottom:8px">💰</div>
+      <div style="font-size:14px">Sin gastos registrados hoy</div>
+    </div>`:""}
+  </div>`;
+}
+
+function addGasto(){
+  const cat=document.getElementById("g-cat").value;
+  const desc=document.getElementById("g-desc").value.trim();
+  const monto=Number(document.getElementById("g-monto").value);
+  if(!desc||!monto) return showToast("Llena descripción y monto","err");
+  const now=new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  if(!DB[currentDate]) DB[currentDate]=emptyDay();
+  DB[currentDate].gastos.push({id:uid(),categoria:cat,descripcion:desc,monto,hora:now});
+  save(); showToast("Gasto registrado"); renderGastos();
+}
+
+function deleteGasto(id){
+  if(!DB[currentDate]) return;
+  DB[currentDate].gastos=DB[currentDate].gastos.filter(g=>g.id!==id);
+  save(); showToast("Eliminado","err"); renderGastos();
+}
+
+// ── FIADOS ───────────────────────────────────────────────────────────────────
+function renderFiados(){
+  const todosFiados=[];
+  Object.entries(DB).forEach(([fecha,d])=>{
+    (d.fiados||[]).filter(f=>!f.pagado).forEach(f=>todosFiados.push({...f,fecha}));
+  });
+  todosFiados.sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total=todosFiados.reduce((s,f)=>s+f.garrafones*f.precio,0);
+
+  let lista=todosFiados.map(f=>`
+    <div class="card" style="border:1px solid #78350f33;margin-bottom:8px">
+      <div class="row-between">
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:15px">${f.cliente}</div>
+          <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap">
+            <span class="chip" style="font-size:11px">📍 ${f.comunidad}</span>
+            <span class="chip" style="font-size:11px">💧 ${f.garrafones} gf</span>
+            <span class="chip" style="font-size:11px">📅 ${f.fecha}</span>
+          </div>
+        </div>
+        <div style="text-align:right;margin-left:10px">
+          <div class="mono" style="color:#fbbf24;font-weight:700;font-size:18px">${fmt(f.garrafones*f.precio)}</div>
+          <button onclick="marcarPagado('${f.fecha}','${f.id}')" style="margin-top:6px;background:linear-gradient(135deg,#052e16,#065f46);color:#4ade80;border:1px solid #166534;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">✓ Cobrado</button>
+        </div>
+      </div>
+    </div>`).join("");
+
+  const comOptions=COMUNIDADES.map(c=>`<option value="${c}">${c}</option>`).join("");
+
+  document.getElementById("sec-fiados").innerHTML=`
+  <div class="anim">
+    <div class="card" style="background:linear-gradient(135deg,#1c1400,#0a0f1a);border:1px solid #78350f44;text-align:center;margin-bottom:14px">
+      <div style="font-size:11px;color:#64748b;margin-bottom:4px">💳 Total por cobrar</div>
+      <div class="mono" style="font-size:32px;font-weight:700;color:#fbbf24">${fmt(total)}</div>
+      <div style="font-size:11px;color:#64748b;margin-top:2px">${todosFiados.length} fiados pendientes</div>
+    </div>
+
+    <button class="btn btn-amber" style="margin-bottom:14px" onclick="toggleForm('form-fiado')">+ Registrar Fiado</button>
+
+    <div id="form-fiado" class="card hidden" style="border:1px solid #78350f;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;color:#fbbf24;margin-bottom:12px">Nuevo fiado</div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Nombre del cliente</div>
+        <input type="text" placeholder="Nombre completo" id="fi-nombre"/>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="font-size:11px;color:#64748b;margin-bottom:4px">Comunidad</div>
+        <select id="fi-com">${comOptions}</select>
+      </div>
+      <div class="grid2" style="margin-bottom:12px">
+        <div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:4px">Garrafones</div>
+          <input type="number" min="1" placeholder="5" id="fi-gf" inputmode="numeric"/>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#64748b;margin-bottom:4px">Precio c/u ($)</div>
+          <input type="number" min="1" placeholder="30" id="fi-precio" value="30" inputmode="numeric"/>
+        </div>
+      </div>
+      <button class="btn btn-amber" onclick="addFiado()">Guardar fiado</button>
+    </div>
+
+    ${lista}
+    ${todosFiados.length===0?`<div class="card" style="text-align:center;padding:32px;color:#475569">
+      <div style="font-size:32px;margin-bottom:8px">✅</div>
+      <div style="font-size:14px">Sin fiados pendientes</div>
+    </div>`:""}
+  </div>`;
+}
+
+function addFiado(){
+  const nombre=document.getElementById("fi-nombre").value.trim();
+  const com=document.getElementById("fi-com").value;
+  const gf=Number(document.getElementById("fi-gf").value);
+  const precio=Number(document.getElementById("fi-precio").value);
+  if(!nombre||!gf) return showToast("Llena nombre y garrafones","err");
+  const now=new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"});
+  if(!DB[currentDate]) DB[currentDate]=emptyDay();
+  DB[currentDate].fiados.push({id:uid(),cliente:nombre,comunidad:com,garrafones:gf,precio,hora:now,pagado:false});
+  save(); showToast("Fiado registrado"); renderFiados();
+}
+
+function marcarPagado(fecha,id){
+  if(!DB[fecha]) return;
+  DB[fecha].fiados=(DB[fecha].fiados||[]).map(f=>f.id===id?{...f,pagado:true}:f);
+  save(); showToast("¡Fiado cobrado! ✓"); renderFiados();
+}
+
+// ── STATS / REPORTE ──────────────────────────────────────────────────────────
+function renderStats(){
+  const wd=getWeekDays(statsRefDate);
+  const ws=sumWeek(wd);
+  const isCurrentWeek=getMondayOf(statsRefDate)===getMondayOf(todayStr());
+
+  // Detalle por día
+  const detalle=wd.map(f=>{
+    const d=DB[f];
+    const v=(d?.ventas||[]).reduce((s,v)=>s+v.garrafones*v.precio,0);
+    const g=(d?.gastos||[]).reduce((s,g)=>s+Number(g.monto),0);
+    const gf=(d?.ventas||[]).reduce((s,v)=>s+v.garrafones,0);
+    const isToday=f===todayStr(), hasData=v>0||g>0;
+    const lbl=new Date(f+"T12:00:00").toLocaleDateString("es-MX",{weekday:"long",day:"numeric"});
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 8px;border-radius:8px;margin-bottom:4px;
+      background:${isToday?"#0c1a3a":hasData?"#0a0f1a":"transparent"};
+      border:${isToday?"1px solid #1e3a6a44":"1px solid transparent"}">
+      <div>
+        <div style="font-size:13px;font-weight:500;color:${isToday?"#60a5fa":"#e8eaf0"}">${lbl}${isToday?' <span style="color:#4ade80;font-size:10px;margin-left:6px">hoy</span>':''}</div>
+        <div style="font-size:11px;color:#64748b">${gf>0?gf+" garrafones":"Sin registros"}</div>
+      </div>
+      <div style="text-align:right">
+        ${v>0?`<div style="font-size:13px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace">${fmt(v)}</div>`:""}
+        ${g>0?`<div style="font-size:11px;color:#f87171">−${fmt(g)}</div>`:""}
+        ${!v&&!g?`<div style="font-size:11px;color:#2a3a5a">—</div>`:""}
+      </div>
+    </div>`;
+  }).join("");
+
+  // Últimas 8 semanas
+  const semanas=[];
+  const base=new Date(getMondayOf(todayStr())+"T12:00:00");
+  for(let i=0;i<8;i++){
+    const mon=new Date(base); mon.setDate(base.getDate()-i*7);
+    const ms=mon.toISOString().slice(0,10);
+    const days=getWeekDays(ms);
+    const s=sumWeek(days);
+    semanas.push({ms,days,...s,label:new Date(ms+"T12:00:00").toLocaleDateString("es-MX",{day:"numeric",month:"short"})});
+  }
+  semanas.reverse();
+  const maxSem=Math.max(1,...semanas.map(s=>s.ventas));
+
+  const bars8=semanas.map(s=>{
+    const pct=(s.ventas/maxSem)*100;
+    const isCur=getMondayOf(s.ms)===getMondayOf(todayStr());
+    const isRef=getMondayOf(s.ms)===getMondayOf(statsRefDate);
+    return `<div class="bar-col">
+      <div class="bar-val" style="font-size:7px">${s.ventas>0?"$"+Math.round(s.ventas/1000)+"k":""}</div>
+      <div class="bar-block" style="height:${Math.max(4,pct)}%;background:${isRef?"linear-gradient(180deg,#7c3aed,#5b21b6)":isCur?"linear-gradient(180deg,#3b82f6,#1d4ed8)":"linear-gradient(180deg,#1e3a6a,#0c1a3a)"};${(isCur||isRef)?"border:1px solid "+(isRef?"#7c3aed":"#3b82f6"):""}"></div>
+      <div class="bar-lbl" style="font-size:7px">${s.label}</div>
+    </div>`;
+  }).join("");
+
+  // Comunidades
+  const cs={};
+  COMUNIDADES.forEach(c=>{cs[c]={garrafones:0,ingresos:0};});
+  Object.values(DB).forEach(dx=>{
+    [...(dx.ventas||[]),...(dx.fiados||[])].forEach(v=>{
+      if(cs[v.comunidad]){cs[v.comunidad].garrafones+=v.garrafones;cs[v.comunidad].ingresos+=v.garrafones*v.precio;}
+    });
+  });
+  const maxG=Math.max(1,...Object.values(cs).map(c=>c.garrafones));
+  const comRanking=[...COMUNIDADES].sort((a,b)=>cs[b].ingresos-cs[a].ingresos).map(c=>{
+    const s=cs[c];
+    return `<div style="margin-bottom:10px">
+      <div class="row-between" style="margin-bottom:4px">
+        <span style="font-size:13px">${c}</span>
+        <div style="text-align:right">
+          <span style="font-size:13px;font-weight:700;color:#4ade80;font-family:'DM Mono',monospace">${fmt(s.ingresos)}</span>
+          <span style="font-size:11px;color:#64748b;margin-left:6px">${s.garrafones}gf</span>
+        </div>
+      </div>
+      <div style="background:#1e2d45;border-radius:20px;height:4px">
+        <div style="height:4px;border-radius:20px;background:linear-gradient(90deg,#3b82f6,#4ade80);width:${maxG>0?(s.garrafones/maxG)*100:0}%;transition:width .6s ease"></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("sec-stats").innerHTML=`
+  <div class="anim">
+    <!-- Navegador de semana -->
+    <div class="card" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <button onclick="statsWeek(-1)" style="background:#1e2d45;color:#94a3b8;border:none;border-radius:8px;padding:6px 14px;font-size:20px;cursor:pointer">‹</button>
+        <div style="text-align:center">
+          <div style="font-size:10px;color:#60a5fa;letter-spacing:1px;text-transform:uppercase">Semana</div>
+          <div style="font-size:14px;font-weight:700">${weekLabel(statsRefDate)}</div>
+          ${isCurrentWeek?'<div style="font-size:10px;color:#4ade80;margin-top:2px">semana actual</div>':""}
+        </div>
+        <button onclick="statsWeek(1)" style="background:#1e2d45;color:#94a3b8;border:none;border-radius:8px;padding:6px 14px;font-size:20px;cursor:pointer">›</button>
+      </div>
+      <div class="grid3" style="margin-bottom:10px">
+        ${kpiCard("Ingresos",fmt(ws.ventas),"#4ade80")}
+        ${kpiCard("Gastos",fmt(ws.gastos),"#f87171")}
+        ${kpiCard("Ganancia",fmt(ws.ganancia),ws.ganancia>=0?"#4ade80":"#f87171")}
+      </div>
+      <div class="grid2">
+        ${kpiCard("Garrafones",ws.garrafones+" gf","#a78bfa")}
+        ${kpiCard("Fiado sem.",fmt(ws.fiados),"#fbbf24")}
+      </div>
+    </div>
+
+    <!-- Detalle días -->
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">📅 Detalle por día</div>
+      ${detalle}
+    </div>
+
+    <!-- 8 semanas -->
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">📈 Últimas 8 semanas</div>
+      <div class="bar-wrap" style="height:80px">${bars8}</div>
+      <div style="font-size:10px;color:#64748b;margin-top:8px">🟣 = semana seleccionada &nbsp; 🔵 = semana actual</div>
+    </div>
+
+    <!-- Comunidades -->
+    <div class="card">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px">🗺️ Por comunidad (histórico)</div>
+      ${comRanking}
+    </div>
+  </div>`;
+}
+
+function statsWeek(dir){
+  const d=new Date(getMondayOf(statsRefDate)+"T12:00:00");
+  d.setDate(d.getDate()+dir*7);
+  statsRefDate=d.toISOString().slice(0,10);
+  renderStats();
+}
+
+// ── TOGGLE FORM ──────────────────────────────────────────────────────────────
+function toggleForm(id){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle("hidden");
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+renderWeekNav();
+render();
+</script>
+</body>
+</html>
